@@ -50,3 +50,34 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: gh pr merge "$PR" --auto -r -R "$REPO"
+
+  webhook:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Download python script
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo read-file webhook.py -R "$REPO" --output webhook.py
+      - name: Get PIP requirements
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo read-file requirements.txt -R "$REPO" --output requirements.txt
+      - name: Install PIP requirements
+        env:
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          GH_TOKEN: ${{ github.token }}
+        run: pip3 install -r requirements.txt
+      - name: Notify the Discord webhook
+        env:
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          WEBHOOK_URL: ${{ vars.LEVELS_WEBHOOK_URL }}
+        run: python3 webhook.py
