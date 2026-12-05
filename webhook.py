@@ -36,7 +36,7 @@ multipart = MultipartEncoder(
                         "url": "attachment://icon.png"
                     },
                     "footer": {
-                        "text": levelinfo["track"]
+                        "text": f"♫ {levelinfo['track']}"
                     },
                 }
             ]
