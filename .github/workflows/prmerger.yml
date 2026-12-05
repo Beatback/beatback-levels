@@ -52,6 +52,7 @@ jobs:
         run: gh pr merge "$PR" --auto -r -R "$REPO"
 
   webhook:
+    needs: prmerge
     runs-on: ubuntu-24.04
     permissions:
       contents: read
